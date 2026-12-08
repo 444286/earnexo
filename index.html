@@ -394,14 +394,6 @@ select.hk-fi option{background:#1a1d26}
   <!-- hidden stat elements (used by original logic) -->
   <div style="display:none"><span id="wcAds">0</span><span id="wcToday">0</span><span id="wcLimit">5</span></div>
 
-  <!-- Marquee -->
-  <div class="hk-marquee">
-    <marquee behavior="scroll" direction="left" scrollamount="3"
-      style="color:#ffd54f;font-weight:700;font-size:13px;">
-      🛑একমাত্র আমাদের সাইটেই পাবেন ১০০% পেমেন্ট গ্যারান্টি।🛑।🛑অ্যাডের টাইমার সম্পূর্ণ শেষ না হওয়া পর্যন্ত পেজ কাটবেন না।নিয়ম মেনে কাজ না করলে পেমেন্ট রিজেক্ট করা হবে।🛑
-    </marquee>
-  </div>
-
   <!-- Progress card -->
   <div class="hk-progress-card">
     <div class="hk-progress-left">
@@ -438,28 +430,8 @@ select.hk-fi option{background:#1a1d26}
     </div>
   </div>
 
-  <!-- Group / Tutorial cards -->
-  <div class="hk-tasks-list-section">
-    <div class="minicard">
-      <div class="minicard-ic" style="background:rgba(34,158,217,.15)">📢</div>
-      <div class="minicard-inf">
-        <div class="minicard-t">পেমেন্ট প্রুফ গ্রুপ</div>
-        <div class="minicard-d">পেমেন্টের সকল প্রমাণ দেখতে পারবেন গ্রুপে</div>
-      </div>
-      <button class="minicard-btn" onclick="openMiniLink(MINI_LINKS.group)">জয়েন করুন</button>
-    </div>
-    <div class="minicard">
-      <div class="minicard-ic" style="background:rgba(255,200,74,.15)">🎬</div>
-      <div class="minicard-inf">
-        <div class="minicard-t">কাজের সঠিক নিয়মের ভিডিও</div>
-        <div class="minicard-d">কিভাবে কাজ করবেন দেখে নিন</div>
-      </div>
-      <button class="minicard-btn" onclick="openMiniLink(MINI_LINKS.tutorial)">দেখুন</button>
-    </div>
-
-    <div class="sec2" style="font-family:'Hind Siliguri',sans-serif">⚡ অন্যান্য টাস্ক</div>
-    <div id="taskList"><div class="empty"><div class="eic">📋</div>No tasks yet</div></div>
-  </div>
+  <!-- hidden: original logic still writes into #taskList -->
+  <div id="taskList" style="display:none"></div>
 </div>
 
 <!-- ═════════ SUPPORT PAGE ═════════ -->
