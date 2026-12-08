@@ -291,6 +291,19 @@ select.hk-fi option{background:#1a1d26}
 .adov-waiting{font-size:12px;color:var(--muted);font-family:'Inter',sans-serif;display:none;text-align:center;line-height:1.7}
 .adov-waiting.show{display:block}
 
+/* ── Extra Income (website visit) ── */
+.vi-note{font-size:12px;color:rgba(255,255,255,.5);font-family:'Hind Siliguri',sans-serif;line-height:1.6;margin:-4px 0 12px}
+.visit-ov{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:700;display:none;align-items:center;justify-content:center;padding:24px;backdrop-filter:blur(10px)}
+.visit-ov.open{display:flex}
+.visit-box{width:100%;max-width:340px;background:linear-gradient(145deg,#0f111a,#171a2e);border:1px solid rgba(255,107,26,.25);border-radius:22px;padding:30px 22px;text-align:center;flex-direction:column;align-items:center;gap:10px;display:flex}
+.visit-spinner{width:52px;height:52px;border:4px solid rgba(255,255,255,.1);border-top-color:var(--accent);border-radius:50%;animation:sp .8s linear infinite;margin-bottom:6px}
+.visit-ic{font-size:48px;animation:popIn .4s cubic-bezier(.34,1.56,.64,1)}
+.visit-title{font-family:'Hind Siliguri',sans-serif;font-size:20px;font-weight:700;color:#fff}
+.visit-sub{font-size:13px;color:rgba(255,255,255,.55);font-family:'Hind Siliguri',sans-serif;line-height:1.7}
+.visit-btn{margin-top:10px;width:100%;border:none;border-radius:14px;padding:14px;font-size:15px;font-weight:700;cursor:pointer;font-family:'Hind Siliguri',sans-serif;background:linear-gradient(135deg,var(--accent),#ff8c42);color:#fff}
+.visit-btn.ghost{background:rgba(255,255,255,.06);color:var(--muted);border:1px solid var(--border)}
+.visit-btn:active{transform:scale(.97)}
+
 /* Toast / misc */
 .toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-80px);background:rgba(20,24,38,.97);border:1px solid rgba(255,107,26,.3);color:#fff;padding:12px 20px;border-radius:30px;font-size:13px;font-weight:500;z-index:9999;transition:transform .3s cubic-bezier(.34,1.4,.64,1);backdrop-filter:blur(20px);white-space:nowrap;font-family:'Inter',sans-serif}
 .toast.show{transform:translateX(-50%) translateY(0)}
@@ -428,6 +441,13 @@ select.hk-fi option{background:#1a1d26}
       <span class="hk-limit-txt">আজকের অগ্রগতি</span>
       <span class="hk-limit-val" id="limitProgress">0 / 5</span>
     </div>
+  </div>
+
+  <!-- Extra Income: website visit -->
+  <div class="hk-tasks-list-section">
+    <div class="sec2" style="font-family:'Hind Siliguri',sans-serif">💰 এক্সট্রা ইনকাম</div>
+    <div class="vi-note">ওয়েবসাইটে ঢুকে কমপক্ষে ২০ সেকেন্ড থাকুন, তারপর অ্যাপে ফিরে আসুন। এর আগে ফিরে এলে টাকা যোগ হবে না।</div>
+    <div id="visitList"></div>
   </div>
 
   <!-- hidden: original logic still writes into #taskList -->
@@ -581,6 +601,22 @@ select.hk-fi option{background:#1a1d26}
   </div>
 </div>
 
+<!-- Visit overlay (Extra Income) -->
+<div class="visit-ov" id="visitOv">
+  <div class="visit-box" id="vovProc">
+    <div class="visit-spinner"></div>
+    <div class="visit-title">প্রসেসিং হচ্ছে...</div>
+    <div class="visit-sub">ওয়েবসাইটে কমপক্ষে ২০ সেকেন্ড থাকুন, তারপর অ্যাপে ফিরে আসুন।</div>
+    <button class="visit-btn ghost" onclick="cancelVisit()">বাতিল করুন</button>
+  </div>
+  <div class="visit-box" id="vovRes" style="display:none">
+    <div class="visit-ic" id="vovResIc">🎉</div>
+    <div class="visit-title" id="vovResTitle"></div>
+    <div class="visit-sub" id="vovResSub"></div>
+    <button class="visit-btn" onclick="closeVisit()">ঠিক আছে</button>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -594,7 +630,7 @@ const firebaseConfig={apiKey:"AIzaSyCS9W1gnMSaIV2KjH1QMBTLgTt-ew0mnTo",authDomai
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
 
-let APP={userId:null,userName:null,userPhoto:null,balance:0,totalEarned:0,totalWithdrawn:0,referralCode:null,referrals:[],completedTasks:[],watchedAds:[],settings:{referralBonus:5,minWithdraw:50,welcomeBonus:0,botUsername:'YourBot',botToken:'',watchChain:{count:3,reward:0.5,slots:[],cooldownSec:30,dailyLimit:5},withdrawChain:{enabled:false,count:2,message:'Watch ads before withdrawal',slots:[]},credentials:{adsgram:{},monetag:{},adsterra:{}},tasks:[],supportCards:[],video:{},welcome:{enabled:false,emoji:'🎉',title:'Welcome!',message:'Start watching ads and earn money every day!'}}};
+let APP={visitLog:{},userId:null,userName:null,userPhoto:null,balance:0,totalEarned:0,totalWithdrawn:0,referralCode:null,referrals:[],completedTasks:[],watchedAds:[],settings:{referralBonus:5,minWithdraw:50,welcomeBonus:0,botUsername:'YourBot',botToken:'',watchChain:{count:3,reward:0.5,slots:[],cooldownSec:30,dailyLimit:5},withdrawChain:{enabled:false,count:2,message:'Watch ads before withdrawal',slots:[]},credentials:{adsgram:{},monetag:{},adsterra:{}},tasks:[],supportCards:[],video:{},welcome:{enabled:false,emoji:'🎉',title:'Welcome!',message:'Start watching ads and earn money every day!'}}};
 
 let CS={active:false,type:null,queue:[],idx:0,total:0,reward:0,done:false,wdData:null};
 let cooldownInterval=null,cooldownEndTime=0;
@@ -624,6 +660,103 @@ function updateSummary(){
   document.getElementById('sumRefs').textContent=APP.referrals.length;
   document.getElementById('sumTodayAds').textContent=todayAds;
 }
+
+/* ═════════ EXTRA INCOME — website visit (20s) ═════════ */
+const VISIT_WAIT_SEC = 20;
+// ✏️ এখানে নিজের লিংক বসান (অথবা Firebase settings/visitTasks এ দিন)
+const VISIT_DEFAULTS = [
+  {id:'v1',icon:'🌐',name:'ওয়েবসাইট ভিজিট ১',desc:'কমপক্ষে ২০ সেকেন্ড ভিজিট করুন',reward:0.5,link:'https://example.com/1'},
+  {id:'v2',icon:'🛒',name:'ওয়েবসাইট ভিজিট ২',desc:'কমপক্ষে ২০ সেকেন্ড ভিজিট করুন',reward:0.5,link:'https://example.com/2'},
+  {id:'v3',icon:'📰',name:'ওয়েবসাইট ভিজিট ৩',desc:'কমপক্ষে ২০ সেকেন্ড ভিজিট করুন',reward:0.5,link:'https://example.com/3'}
+];
+let VT={active:false,taskId:null,startAt:0,leftAt:0,done:false};
+
+function getVisitTasks(){
+  const arr=toArr(APP.settings.visitTasks).map((t,i)=>({id:'vt'+i,...t})).filter(t=>t&&t.link&&t.active!==false);
+  return arr.length?arr:VISIT_DEFAULTS;
+}
+function visitDoneToday(id){
+  const v=(APP.visitLog||{})[id];
+  return !!v&&new Date(v).toDateString()===new Date().toDateString();
+}
+function renderVisit(){
+  const el=document.getElementById('visitList');if(!el)return;
+  el.innerHTML=getVisitTasks().map(t=>{
+    const done=visitDoneToday(t.id);
+    return`<div class="titem ${done?'done':''}">
+      <div class="tic" style="background:rgba(255,107,26,.12)">${t.icon||'🌐'}</div>
+      <div class="tinf"><div class="tnm">${t.name||'Website visit'}</div><div class="tds">${t.desc||'কমপক্ষে ২০ সেকেন্ড ভিজিট করুন'}</div></div>
+      <div class="task-actions">
+        <div class="trw">+৳ ${Number(t.reward||0.5).toFixed(2)}</div>
+        ${done?`<div class="tdone">✓</div>`:`<button class="tbtn" onclick="startVisit('${t.id}')">Start</button>`}
+      </div>
+    </div>`;
+  }).join('');
+}
+function startVisit(id){
+  if(VT.active)return;
+  const t=getVisitTasks().find(x=>x.id===id);if(!t)return;
+  if(visitDoneToday(id)){showToast('✅ আজকের জন্য এই কাজ সম্পন্ন');return;}
+  VT={active:true,taskId:id,startAt:Date.now(),leftAt:0,done:false};
+  document.getElementById('vovProc').style.display='flex';
+  document.getElementById('vovRes').style.display='none';
+  document.getElementById('visitOv').classList.add('open');
+  const tg=window.Telegram?.WebApp;
+  try{if(tg)tg.openLink(t.link);else window.open(t.link,'_blank');}catch(e){}
+}
+// user অ্যাপ ছেড়ে গেলে
+function visitLeave(){
+  if(!VT.active||VT.done||VT.leftAt)return;
+  VT.leftAt=Date.now();
+}
+// user অ্যাপে ফিরে এলে
+function visitReturn(){
+  if(!VT.active||VT.done||!VT.leftAt)return;
+  const away=Date.now()-VT.leftAt;
+  if(away<1000){VT.leftAt=0;return;} // fake blur/focus ignore
+  VT.done=true;
+  finishVisit(away>=VISIT_WAIT_SEC*1000,Math.floor(away/1000));
+}
+async function finishVisit(ok,secs){
+  const id=VT.taskId;const t=getVisitTasks().find(x=>x.id===id);
+  if(!t){cancelVisit();return;}
+  if(!ok){
+    VT.active=false;
+    showVisitRes('⏱️','টাকা যোগ হয়নি',`আপনি কমপক্ষে ${VISIT_WAIT_SEC} সেকেন্ড অপেক্ষা করেননি (মাত্র ${secs} সেকেন্ড ছিলেন), তাই টাকা যোগ হয়নি। আবার চেষ্টা করুন।`,false);
+    return;
+  }
+  try{
+    const ref=db.ref('users/'+APP.userId);
+    const s=await ref.get();const d=s.val()||{};
+    const last=(d.visitLog||{})[id];
+    if(last&&new Date(last).toDateString()===new Date().toDateString()){
+      VT.active=false;showVisitRes('✅','আজকের কাজ সম্পন্ন','এই কাজের টাকা আজ আগেই যোগ হয়েছে।',false);return;
+    }
+    const r=Number(t.reward||0.5);
+    await ref.update({balance:(d.balance||0)+r,totalEarned:(d.totalEarned||0)+r,['visitLog/'+id]:new Date().toISOString()});
+    VT.active=false;
+    showVisitRes('🎉',`+৳ ${r.toFixed(2)} যোগ হয়েছে!`,'ব্যালেন্স আপডেট হয়েছে',true);
+  }catch(e){
+    VT.active=false;
+    showVisitRes('⚠️','সমস্যা হয়েছে','ইন্টারনেট চেক করে আবার চেষ্টা করুন।',false);
+  }
+}
+function showVisitRes(ic,title,sub,auto){
+  document.getElementById('vovProc').style.display='none';
+  document.getElementById('vovRes').style.display='flex';
+  document.getElementById('vovResIc').textContent=ic;
+  document.getElementById('vovResTitle').textContent=title;
+  document.getElementById('vovResSub').textContent=sub;
+  document.getElementById('visitOv').classList.add('open');
+  if(auto)setTimeout(closeVisit,2200);
+}
+function closeVisit(){document.getElementById('visitOv').classList.remove('open');}
+function cancelVisit(){VT={active:false,taskId:null,startAt:0,leftAt:0,done:false};closeVisit();}
+
+document.addEventListener('visibilitychange',()=>{document.hidden?visitLeave():visitReturn();});
+window.addEventListener('blur',visitLeave);
+window.addEventListener('focus',visitReturn);
+(function(){const tg=window.Telegram?.WebApp;if(tg&&tg.onEvent){tg.onEvent('deactivated',visitLeave);tg.onEvent('activated',visitReturn);}})();
 
 function openMiniLink(link){
   if(!link){showToast('⚠️ Link set করা নেই');return;}
@@ -692,6 +825,7 @@ window.addEventListener('DOMContentLoaded',async()=>{
       APP.balance=d.balance||0;APP.totalEarned=d.totalEarned||0;APP.totalWithdrawn=d.totalWithdrawn||0;
       APP.referrals=toArr(d.referrals);APP.completedTasks=toArr(d.completedTasks);APP.watchedAds=toArr(d.watchedAds);
       cooldownEndTime=d.cooldownEndTime||0;
+      APP.visitLog=d.visitLog||{};
       updateUI();updateWatchCard();checkCooldown();
     });
 
@@ -977,7 +1111,7 @@ function updateUI(){
   document.getElementById('rCoins').textContent=`৳${(refCount*(APP.settings.referralBonus||5)).toFixed(2)}`;
   document.getElementById('rActive').textContent=refCount;
   document.getElementById('rLink').textContent=`https://t.me/${APP.settings.botUsername||'YourBot'}?start=${APP.referralCode}`;
-  renderRefList();renderTasks();updateSummary();
+  renderRefList();renderTasks();updateSummary();renderVisit();
 }
 
 function showPage(p,el){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.ni').forEach(x=>x.classList.remove('active'));document.getElementById('page-'+p).classList.add('active');el.classList.add('active');}
