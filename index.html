@@ -301,7 +301,7 @@ select.hk-fi option{background:#1a1d26}
 .visit-title{font-family:'Hind Siliguri',sans-serif;font-size:20px;font-weight:700;color:#fff}
 .visit-sub{font-size:13px;color:rgba(255,255,255,.55);font-family:'Hind Siliguri',sans-serif;line-height:1.7}
 .visit-btn{margin-top:10px;width:100%;border:none;border-radius:14px;padding:14px;font-size:15px;font-weight:700;cursor:pointer;font-family:'Hind Siliguri',sans-serif;background:linear-gradient(135deg,var(--accent),#ff8c42);color:#fff}
-.visit-dbg{font-size:10px;color:rgba(255,255,255,.25);font-family:monospace}
+.visit-dbg{font-size:10px;color:rgba(255,255,255,.35);font-family:monospace;white-space:pre-line;text-align:left;width:100%;max-height:150px;overflow:auto}
 .visit-btn.ghost{background:rgba(255,255,255,.06);color:var(--muted);border:1px solid var(--border)}
 .visit-btn:active{transform:scale(.97)}
 
@@ -665,6 +665,7 @@ function updateSummary(){
 
 /* ═════════ EXTRA INCOME — website visit (20s) ═════════ */
 const VISIT_WAIT_SEC = 20;
+const VISIT_GRACE_SEC = 2; // লিংক লোড হতে যে সময় লাগে
 // ✏️ এখানে নিজের লিংক বসান (অথবা Firebase settings/visitTasks এ দিন)
 const VISIT_DEFAULTS = [
   {id:'v1',icon:'🌐',name:'ওয়েবসাইট ভিজিট ১',desc:'কমপক্ষে ২০ সেকেন্ড ভিজিট করুন',reward:0.5,link:'https://example.com/1'},
@@ -699,12 +700,25 @@ function startVisit(id){
   if(VT.active)return;
   const t=getVisitTasks().find(x=>x.id===id);if(!t)return;
   if(visitDoneToday(id)){showToast('✅ আজকের জন্য এই কাজ সম্পন্ন');return;}
-  VT={active:true,taskId:id,startAt:Date.now(),leftAt:0,done:false};
+  VT={active:true,taskId:id,startAt:Date.now(),leftAt:0,done:false,log:[],fpLeft:false};
+  VT.fpBase=visitFPArr();VT.fpLast=VT.fpBase;
   document.getElementById('vovProc').style.display='flex';
   document.getElementById('vovRes').style.display='none';
   document.getElementById('visitOv').classList.add('open');
   const tg=window.Telegram?.WebApp;
-  try{if(tg)tg.openLink(t.link);else window.open(t.link,'_blank');}catch(e){}
+  // Telegram in-app browser খুললে অ্যাপ কোনো signal পায় না। তাই timer দিয়ে ব্যাকআপ:
+  // ফিরে না এলেও ২০ সেকেন্ড পার হলে নিজে থেকেই টাকা যোগ হবে।
+  // এর আগে ফিরে এসে স্ক্রিনে ট্যাপ করলে (বা অন্য signal এলে) টাকা যোগ হবে না।
+  const tok=VT.startAt;
+  setTimeout(()=>{
+    if(VT.startAt!==tok||!VT.active||VT.done)return;
+    VT.done=true;VT.sig='timer';VT.secs=VISIT_WAIT_SEC;
+    finishVisit(true,VT.secs);
+  },(VISIT_WAIT_SEC+VISIT_GRACE_SEC)*1000);
+  try{
+    if(tg)tg.openLink(t.link,{try_instant_view:false});
+    else window.open(t.link,'_blank');
+  }catch(e){}
 }
 const VISIT_DEBUG = true; // টেস্ট শেষে false করে দিন
 // user অ্যাপ ছেড়ে গেলে
@@ -719,7 +733,7 @@ function visitReturn(sig){
   if(!VT.active||VT.done)return;
   const from=VT.leftAt||VT.startAt;
   const away=Date.now()-from;
-  if(away<1500){if(VT.leftAt)VT.leftAt=0;return;} // fake blur/focus ignore
+  if(away<1500){if(VT.leftAt)VT.leftAt=0;VT.fpLeft=false;return;} // fake blur/focus ignore
   VT.done=true;VT.sig=sig;VT.secs=Math.floor(away/1000);
   finishVisit(away>=VISIT_WAIT_SEC*1000,VT.secs);
 }
@@ -748,7 +762,7 @@ async function finishVisit(ok,secs){
     const r=Number(t.reward||0.5);
     await ref.update({balance:(d.balance||0)+r,totalEarned:(d.totalEarned||0)+r,['visitLog/'+id]:new Date().toISOString()});
     VT.active=false;
-    showVisitRes('🎉',`+৳ ${r.toFixed(2)} যোগ হয়েছে!`,'ব্যালেন্স আপডেট হয়েছে',true);
+    showVisitRes('🎉',`+৳ ${r.toFixed(2)} যোগ হয়েছে!`,'ব্যালেন্স আপডেট হয়েছে',VT.sig!=='timer');
   }catch(e){
     VT.active=false;
     showVisitRes('⚠️','সমস্যা হয়েছে','ইন্টারনেট চেক করে আবার চেষ্টা করুন।',false);
@@ -761,7 +775,7 @@ function showVisitRes(ic,title,sub,auto){
   document.getElementById('vovResTitle').textContent=title;
   document.getElementById('vovResSub').textContent=sub;
   const dbg=document.getElementById('vovDbg');
-  if(dbg)dbg.textContent=(VISIT_DEBUG&&VT.sig)?('detect: '+VT.sig+' · '+VT.secs+'s'):'';
+  if(dbg)dbg.textContent=VISIT_DEBUG?((VT.sig?('detect: '+VT.sig+' · '+VT.secs+'s'):'')+(VT.log&&VT.log.length?'\n'+VT.log.join('\n'):'')):'';
   document.getElementById('visitOv').classList.add('open');
   if(auto)setTimeout(closeVisit,2200);
 }
@@ -780,6 +794,29 @@ window.addEventListener('pageshow',()=>visitPair('pageshow'));
 let _tickAt=Date.now(),_rafAt=Date.now();
 setInterval(()=>{const n=Date.now(),gap=n-_tickAt;_tickAt=n;if(gap>2500)visitGap(n-gap,'timer-gap');},300);
 (function raf(){const n=Date.now(),gap=n-_rafAt;_rafAt=n;if(gap>2500)visitGap(n-gap,'raf-gap');requestAnimationFrame(raf);})();
+
+// 2b) অবস্থা-বদল ডিটেক্টর: লিংক খোলার পর অ্যাপের কোনো state (focus, visibility, viewport...) বদলালে "বাইরে",
+//     আবার আগের state-এ ফিরলে "ফিরেছে" — ট্যাপ ছাড়াই (যদি Telegram এই state বদলায়)
+const _FPK=['vis','focus','active','h','w','vvh','tgH','tgSH','exp','full'];
+function visitFPArr(){
+  const tg=window.Telegram?.WebApp||{};const vv=window.visualViewport;
+  return [document.visibilityState,!!(document.hasFocus&&document.hasFocus()),tg.isActive,Math.round(window.innerHeight),Math.round(window.innerWidth),vv?Math.round(vv.height):0,Math.round(tg.viewportHeight||0),Math.round(tg.viewportStableHeight||0),tg.isExpanded,tg.isFullscreen];
+}
+function vlog(m){if(!VT.active||!VT.log||VT.log.length>=14)return;VT.log.push('+'+((Date.now()-VT.startAt)/1000).toFixed(1)+'s '+m);}
+setInterval(()=>{
+  if(!VT.active||VT.done||!VT.fpBase)return;
+  const fp=visitFPArr(),prev=VT.fpLast;
+  for(let i=0;i<fp.length;i++){if(fp[i]!==prev[i])vlog(_FPK[i]+':'+prev[i]+'→'+fp[i]);}
+  VT.fpLast=fp;
+  const same=fp.join('|')===VT.fpBase.join('|');
+  if(!same&&!VT.fpLeft&&Date.now()-VT.startAt>300){VT.fpLeft=true;if(!VT.leftAt)VT.leftAt=Date.now();}
+  if(same&&VT.fpLeft)visitReturn('state-back');
+},200);
+['blur','focus','pagehide','pageshow','resize','freeze','resume'].forEach(n=>window.addEventListener(n,()=>vlog('evt:'+n)));
+document.addEventListener('freeze',()=>visitLeave());
+document.addEventListener('resume',()=>visitPair('resume'));
+document.addEventListener('visibilitychange',()=>vlog('evt:visibility='+document.visibilityState));
+(function(){const tg=window.Telegram?.WebApp;if(tg&&tg.onEvent){['viewportChanged','safeAreaChanged','contentSafeAreaChanged','fullscreenChanged','activated','deactivated'].forEach(n=>tg.onEvent(n,()=>vlog('tg:'+n)));}})();
 
 // 3) fallback: ব্রাউজার থেকে ফিরে স্ক্রিনে প্রথম ট্যাপ করলেই ফেরা ধরা হবে
 document.addEventListener('pointerdown',e=>{
