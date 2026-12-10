@@ -727,7 +727,7 @@ function startVisit(id){
     }else window.open(t.link,'_blank');
   }catch(e){}
 }
-const VISIT_DEBUG = true; // টেস্ট শেষে false করে দিন
+const VISIT_DEBUG = false; // true করলে popup এর নিচে debug লেখা দেখাবে
 // user অ্যাপ ছেড়ে গেলে
 function visitLeave(){
   if(!VT.active||VT.done||VT.leftAt)return;
