@@ -666,6 +666,7 @@ function updateSummary(){
 /* ═════════ EXTRA INCOME — website visit (20s) ═════════ */
 const VISIT_WAIT_SEC = 20;
 const VISIT_GRACE_SEC = 2; // লিংক লোড হতে যে সময় লাগে
+const VISIT_FORCE_EXTERNAL = true; // true = ফোনের ব্রাউজারে খুলবে (Chrome/Safari), false = Telegram in-app
 // ✏️ এখানে নিজের লিংক বসান (অথবা Firebase settings/visitTasks এ দিন)
 const VISIT_DEFAULTS = [
   {id:'v1',icon:'🌐',name:'ওয়েবসাইট ভিজিট ১',desc:'কমপক্ষে ২০ সেকেন্ড ভিজিট করুন',reward:0.5,link:'https://example.com/1'},
@@ -716,8 +717,14 @@ function startVisit(id){
     finishVisit(true,VT.secs);
   },(VISIT_WAIT_SEC+VISIT_GRACE_SEC)*1000);
   try{
-    if(tg)tg.openLink(t.link,{try_instant_view:false});
-    else window.open(t.link,'_blank');
+    if(tg){
+      const plat=(tg.platform||'').toLowerCase();
+      const canPick=VISIT_FORCE_EXTERNAL&&tg.isVersionAtLeast&&tg.isVersionAtLeast('7.6')&&(plat==='android'||plat==='ios');
+      if(canPick){
+        // Telegram in-app browser না খুলে ফোনের আসল ব্রাউজারে খুলতে বলা হচ্ছে
+        tg.openLink(t.link,{try_browser:(plat==='ios'?'safari':'chrome'),try_instant_view:false});
+      }else tg.openLink(t.link,{try_instant_view:false});
+    }else window.open(t.link,'_blank');
   }catch(e){}
 }
 const VISIT_DEBUG = true; // টেস্ট শেষে false করে দিন
