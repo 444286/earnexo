@@ -258,38 +258,29 @@ select.hk-fi option{background:#1a1d26}
 .tbig.cancel{background:rgba(255,255,255,.06);color:var(--muted);border:1px solid var(--border)}
 .task-verify-status{font-size:12px;margin-top:8px;min-height:18px;font-family:'Inter',sans-serif}
 
-/* ── Ad overlay (Zomato original) ── */
-.adov{position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:500;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:28px}
+/* ── Ad overlay (new design) ── */
+.adov{position:fixed;inset:0;background:radial-gradient(circle at 50% 28%,#12052e 0%,#05010f 60%,#000 100%);z-index:500;display:none;flex-direction:column;align-items:center;justify-content:center;padding:28px;backdrop-filter:blur(14px)}
 .adov.open{display:flex}
-.adov-type{display:none}
-.adov-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:#fff;text-align:center}
-.adov-step-lbl,.adov-net-name,.adov-status{display:none}
-.adov-steps{display:flex;gap:7px;margin:12px 0;flex-wrap:wrap;justify-content:center;max-width:320px}
-.adov-s{height:8px;border-radius:8px;background:rgba(255,255,255,.1);transition:all .35s;flex:1;min-width:20px;max-width:50px}
-.adov-s.done{background:var(--green)}
-.adov-s.active{background:var(--yellow);animation:puls .8s infinite}
-.adov-s.skip{background:rgba(255,255,255,.25)}
-@keyframes puls{0%,100%{opacity:1}50%{opacity:.35}}
-.adov-reward-wrap{display:flex;align-items:baseline;gap:6px;justify-content:center;margin:4px 0}
-.adov-reward{font-family:'Syne',sans-serif;font-size:38px;font-weight:800;color:var(--yellow)}
-.adov-taka{font-family:'Hind Siliguri',sans-serif;font-size:18px;font-weight:700;color:var(--taka)}
-.adov-rsub{font-size:11px;color:var(--muted);text-align:center;font-family:'Inter',sans-serif}
-.adov-msg{display:none!important}
-.adov-wd-loading{display:none;flex-direction:column;align-items:center;gap:16px;margin-top:8px}
-.adov-wd-loading.show{display:flex}
-.adov-wd-spinner{width:48px;height:48px;border:4px solid rgba(255,255,255,.1);border-top-color:var(--green);border-radius:50%;animation:sp .7s linear infinite}
-.adov-wd-txt{font-size:14px;color:var(--muted);font-family:'Inter',sans-serif}
+.adov:has(.adov-complete.show) .adx{display:none}
+.adx{width:100%;max-width:340px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.adx-hero{width:100%;max-width:310px;filter:drop-shadow(0 0 22px rgba(130,50,255,.55))}
+.adx-dots{position:relative;width:60px;height:60px;margin:-8px 0 16px}
+.adx-dots i{position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:#6a1fe0;transform:rotate(calc(var(--i)*36deg)) translateY(-24px);animation:adxdot 1s linear infinite;animation-delay:calc(var(--i)*.1s - 1s)}
+@keyframes adxdot{0%{background:#fff;opacity:1}100%{background:#6a1fe0;opacity:.35}}
+.adx-title{font-family:'Inter',sans-serif;font-size:32px;font-weight:800;color:#fff;letter-spacing:-.5px;line-height:1.1}
+.adx-title span{background:linear-gradient(90deg,#d63bff,#7a3bff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.adx-sub{font-size:15px;color:#cfc6f2;line-height:1.5;margin:10px 0 28px;max-width:270px;font-family:'Inter',sans-serif}
+.adov-continue{width:100%;height:56px;border:1.5px solid #e04bff;border-radius:30px;background:linear-gradient(90deg,#d42bff,#5a2bff);color:#fff;font-family:'Hind Siliguri',sans-serif;font-size:22px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:56px;cursor:pointer;box-shadow:0 0 18px rgba(190,60,255,.5);opacity:.45;pointer-events:none;transition:opacity .25s,transform .15s}
+.adov-continue.show{opacity:1;pointer-events:auto}
+.adov-continue:active{transform:scale(.97)}
+.adov-cancel{width:100%;height:52px;margin-top:16px;border:1.5px solid rgba(130,70,230,.7);border-radius:30px;background:transparent;color:#fff;font-family:'Hind Siliguri',sans-serif;font-size:19px;font-weight:700;cursor:pointer}
+.adov-cancel:active{transform:scale(.97)}
 .adov-complete{text-align:center;padding:16px;display:none;flex-direction:column;align-items:center;gap:8px}
 .adov-complete.show{display:flex}
 .adov-complete-ic{font-size:48px;animation:popIn .4s cubic-bezier(.34,1.56,.64,1)}
 .adov-complete-txt{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:#fff}
 .adov-complete-sub{font-size:13px;color:var(--muted);font-family:'Inter',sans-serif}
 @keyframes popIn{from{transform:scale(0)}to{transform:scale(1)}}
-.adov-continue{margin-top:8px;background:linear-gradient(135deg,var(--accent),#ff8c42);color:#fff;border:none;border-radius:14px;padding:15px 36px;font-size:15px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;display:none;letter-spacing:.3px;animation:popIn .3s cubic-bezier(.34,1.56,.64,1)}
-.adov-continue.show{display:block}
-.adov-continue:active{transform:scale(.96)}
-.adov-waiting{font-size:12px;color:var(--muted);font-family:'Inter',sans-serif;display:none;text-align:center;line-height:1.7}
-.adov-waiting.show{display:block}
 
 /* ── Extra Income (website visit) ── */
 .vi-note{font-size:12px;color:rgba(255,255,255,.5);font-family:'Hind Siliguri',sans-serif;line-height:1.6;margin:-4px 0 12px}
@@ -652,26 +643,82 @@ select.sp-sel:disabled{opacity:.6}
   </div>
 </div>
 
-<!-- Ad Overlay (original) -->
+<!-- Ad Overlay (new design) -->
 <div class="adov" id="adOverlay">
-  <div class="adov-type" id="adovType">📺 WATCH & EARN</div>
-  <div class="adov-title" id="adovTitle">Watching Ads...</div>
-  <div class="adov-step-lbl" id="adovStepLbl"></div>
-  <div class="adov-steps" id="adovSteps"></div>
-  <div class="adov-net-name" id="adovNetName"></div>
-  <div class="adov-reward-wrap">
-    <div class="adov-reward" id="adovReward">0.50</div>
-    <div class="adov-taka">টাকা</div>
+
+  <!-- old elements: hidden, only for JS ids -->
+  <div style="display:none">
+    <div id="adovType"></div>
+    <div id="adovTitle"></div>
+    <div id="adovStepLbl"></div>
+    <div id="adovSteps"></div>
+    <div id="adovNetName"></div>
+    <div class="adov-reward-wrap"><div id="adovReward">0.50</div></div>
+    <div id="adovRSub"></div>
+    <div id="adovMsg"></div>
+    <div id="adovStatus"></div>
+    <div id="adovWaiting"></div>
+    <div id="adovWdLoading"></div>
   </div>
-  <div class="adov-rsub" id="adovRSub">reward</div>
-  <div class="adov-msg" id="adovMsg"></div>
-  <div class="adov-status" id="adovStatus"></div>
-  <div class="adov-waiting" id="adovWaiting">বিজ্ঞাপনটি দেখা শেষ হলে<br>নিচের বাটনে ট্যাপ করুন</div>
-  <button class="adov-continue" id="adovContinue" onclick="onAdsterraBack()">✅ বিজ্ঞাপন দেখা হয়েছে</button>
-  <div class="adov-wd-loading" id="adovWdLoading">
-    <div class="adov-wd-spinner"></div>
-    <div class="adov-wd-txt">Processing your withdrawal...</div>
+
+  <div class="adx">
+    <svg class="adx-hero" viewBox="0 0 300 230">
+      <defs>
+        <linearGradient id="adxBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6a2cf0"/><stop offset="1" stop-color="#2a0d78"/></linearGradient>
+        <linearGradient id="adxRing" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a2bff"/><stop offset=".5" stop-color="#e04bff"/><stop offset="1" stop-color="#7a2bff"/></linearGradient>
+        <clipPath id="adxC1"><rect x="95" y="64" width="112" height="20" rx="3"/></clipPath>
+        <clipPath id="adxC2"><rect x="100" y="42" width="112" height="20" rx="3"/></clipPath>
+      </defs>
+      <!-- rings -->
+      <ellipse cx="150" cy="165" rx="140" ry="40" fill="none" stroke="rgba(150,70,255,.25)" stroke-width="2"/>
+      <ellipse cx="150" cy="165" rx="108" ry="29" fill="none" stroke="rgba(170,80,255,.45)" stroke-width="2"/>
+      <ellipse cx="150" cy="162" rx="80" ry="21" fill="rgba(120,40,255,.28)" stroke="url(#adxRing)" stroke-width="3"/>
+      <!-- body -->
+      <rect x="95" y="64" width="112" height="88" rx="12" fill="url(#adxBody)" stroke="#a85bff" stroke-width="2"/>
+      <rect x="95" y="64" width="112" height="20" rx="3" fill="#3a12a0"/>
+      <g clip-path="url(#adxC1)" fill="#e6d6ff">
+        <polygon points="104,84 113,64 125,64 116,84"/>
+        <polygon points="128,84 137,64 149,64 140,84"/>
+        <polygon points="152,84 161,64 173,64 164,84"/>
+        <polygon points="176,84 185,64 197,64 188,84"/>
+      </g>
+      <line x1="95" y1="88" x2="207" y2="88" stroke="rgba(200,160,255,.35)" stroke-width="1.5"/>
+      <!-- arm -->
+      <g transform="rotate(-14 100 62)">
+        <rect x="100" y="42" width="112" height="20" rx="4" fill="#3a12a0" stroke="#a85bff" stroke-width="2"/>
+        <g clip-path="url(#adxC2)" fill="#e6d6ff">
+          <polygon points="110,62 119,42 131,42 122,62"/>
+          <polygon points="134,62 143,42 155,42 146,62"/>
+          <polygon points="158,62 167,42 179,42 170,62"/>
+          <polygon points="182,62 191,42 203,42 194,62"/>
+        </g>
+      </g>
+      <!-- hinge -->
+      <rect x="88" y="46" width="28" height="42" rx="9" fill="#6a2cf0" stroke="#b27bff" stroke-width="2"/>
+      <circle cx="99" cy="58" r="3.5" fill="#efe2ff"/>
+      <circle cx="104" cy="76" r="3.5" fill="#efe2ff"/>
+      <!-- play -->
+      <polygon points="136,103 136,133 165,118" fill="#d9c2ff" stroke="#d9c2ff" stroke-width="7" stroke-linejoin="round"/>
+      <!-- sparkle + diamond -->
+      <path d="M258 62l3.5 10 10 3.5-10 3.5-3.5 10-3.5-10-10-3.5 10-3.5z" fill="#a84bff"/>
+      <rect x="48" y="98" width="15" height="15" rx="3" fill="#7a2bff" transform="rotate(45 55 105)"/>
+    </svg>
+
+    <div class="adx-dots">
+      <i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i>
+      <i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i>
+    </div>
+
+    <div class="adx-title">Ads <span>Processing...</span></div>
+    <div class="adx-sub">Please wait, we are processing your ad viewing reward</div>
+
+    <button class="adov-continue" id="adovContinue" onclick="onAdsterraBack()">
+      <span>পরবর্তী</span>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+    <button class="adov-cancel" onclick="cancelAd()">বাতিল</button>
   </div>
+
   <div class="adov-complete" id="adovComplete">
     <div class="adov-complete-ic">🎉</div>
     <div class="adov-complete-txt" id="adovCompleteTxt">+৳ 0.50 Added!</div>
@@ -1208,7 +1255,7 @@ let _slotAdvanced=false;
 function _showContinueBtn(){document.getElementById('adovWaiting').classList.add('show');document.getElementById('adovContinue').classList.add('show');}
 function _hideContinueBtn(){document.getElementById('adovWaiting').classList.remove('show');document.getElementById('adovContinue').classList.remove('show');}
 function onAdsterraBack(){_hideContinueBtn();_next();}
-function onAdFinished(){_showContinueBtn();}
+function onAdFinished(){if(!CS.active)return;_showContinueBtn();}
 
 function _next(){
   if(_slotAdvanced||!CS.active)return;_slotAdvanced=true;
@@ -1265,6 +1312,13 @@ function playSlot(){
     _showContinueBtn();
 
   }else{_next();}
+}
+
+// বাতিল বাটন: চেইন বন্ধ করে overlay লুকায়, কোনো reward যোগ হয় না
+function cancelAd(){
+  CS={active:false,type:null,queue:[],idx:0,total:0,reward:0,done:false,wdData:null};
+  _slotAdvanced=true;_hideContinueBtn();
+  document.getElementById('adOverlay').classList.remove('open');
 }
 
 function onSlotDone(){_next();}
